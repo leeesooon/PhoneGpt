@@ -1,0 +1,27 @@
+node_modules/
+.expo/
+.expo-shared/
+
+# build artifacts
+dist/
+web-build/
+coverage/
+*.tsbuildinfo
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# editor / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
