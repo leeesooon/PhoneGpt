@@ -7,7 +7,7 @@ import { colors } from "./src/theme/colors";
 export default function App() {
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.background }}>
         <StatusBar barStyle="dark-content" />
         <View style={{ flex: 1, backgroundColor: colors.background }}>
           <AppShell />

@@ -12,6 +12,7 @@ import { SourcesPanel } from "./SourcesPanel";
 export function MessageBubble(props: {
   message: Message;
   requestStage?: RequestStage;
+  onFollowUp?: (content: string) => void;
 }) {
   const { message } = props;
   const isUser = message.role === "user";
@@ -32,10 +33,10 @@ export function MessageBubble(props: {
     },
     paragraph: {
       marginTop: 0,
-      marginBottom: 12,
+      marginBottom: 10,
       color: isUser ? "#ffffff" : colors.text,
       fontSize: 15,
-      lineHeight: 24,
+      lineHeight: 22,
     },
     strong: {
       color: isUser ? "#ffffff" : colors.text,
@@ -85,7 +86,7 @@ export function MessageBubble(props: {
       color: isUser ? "#ffffff" : colors.text,
       borderRadius: 14,
       padding: 12,
-      marginBottom: 12,
+      marginBottom: 10,
       borderWidth: 1,
       borderColor: isUser ? "rgba(255,255,255,0.1)" : colors.border,
       fontSize: 13,
@@ -120,25 +121,75 @@ export function MessageBubble(props: {
       textDecorationLine: "underline",
     },
   } as const;
+  const markdownRules = {
+    text: (node: any, _children: unknown, _parent: unknown, styles: { text: object }, inheritedStyles = {}) => (
+      <Text key={node.key} selectable style={[inheritedStyles, styles.text]}>
+        {node.content}
+      </Text>
+    ),
+    strong: (node: any, children: React.ReactNode, _parent: unknown, styles: { strong: object }) => (
+      <Text key={node.key} selectable style={styles.strong}>
+        {children}
+      </Text>
+    ),
+    em: (node: any, children: React.ReactNode, _parent: unknown, styles: { em: object }) => (
+      <Text key={node.key} selectable style={styles.em}>
+        {children}
+      </Text>
+    ),
+    code_inline: (node: any, _children: unknown, _parent: unknown, styles: { code_inline: object }, inheritedStyles = {}) => (
+      <Text key={node.key} selectable style={[inheritedStyles, styles.code_inline]}>
+        {node.content}
+      </Text>
+    ),
+    code_block: (node: any, _children: unknown, _parent: unknown, styles: { code_block: object }, inheritedStyles = {}) => (
+      <Text key={node.key} selectable style={[inheritedStyles, styles.code_block]}>
+        {node.content}
+      </Text>
+    ),
+    fence: (node: any, _children: unknown, _parent: unknown, styles: { fence: object }, inheritedStyles = {}) => (
+      <Text key={node.key} selectable style={[inheritedStyles, styles.fence]}>
+        {node.content}
+      </Text>
+    ),
+    link: (node: any, children: React.ReactNode, _parent: unknown, styles: { link: object }) => (
+      <Text
+        key={node.key}
+        selectable
+        style={styles.link}
+        onPress={() => {
+          void links.open(node.attributes.href);
+        }}
+      >
+        {children}
+      </Text>
+    ),
+    hardbreak: (node: any, _children: unknown, _parent: unknown, styles: { hardbreak: object }) => (
+      <Text key={node.key} selectable style={styles.hardbreak}>{"\n"}</Text>
+    ),
+    softbreak: (node: any, _children: unknown, _parent: unknown, styles: { softbreak: object }) => (
+      <Text key={node.key} selectable style={styles.softbreak}>{"\n"}</Text>
+    ),
+  };
 
   return (
     <View
       style={{
-        marginBottom: 18,
+        marginBottom: 14,
         flexDirection: isUser ? "row-reverse" : "row",
         alignItems: "flex-start",
-        gap: 10,
+        gap: 8,
       }}
     >
       <View
         style={{
-          width: 32,
-          height: 32,
-          borderRadius: 16,
+          width: 28,
+          height: 28,
+          borderRadius: 14,
           backgroundColor: isUser ? colors.userBubble : colors.accent,
           alignItems: "center",
           justifyContent: "center",
-          marginTop: 4,
+          marginTop: 3,
         }}
       >
         <Text style={{ color: "#ffffff", fontSize: 12, fontWeight: "800" }}>
@@ -152,7 +203,7 @@ export function MessageBubble(props: {
             color: colors.textSoft,
             fontSize: 12,
             fontWeight: "700",
-            marginBottom: 6,
+            marginBottom: 4,
           }}
         >
           {label}
@@ -161,13 +212,14 @@ export function MessageBubble(props: {
         <View
           style={{
             maxWidth: "92%",
+            minWidth: isUser ? undefined : "88%",
             alignSelf: isUser ? "flex-end" : "stretch",
             backgroundColor: isUser ? colors.userBubble : colors.assistantBubble,
-            borderRadius: 24,
+            borderRadius: 20,
             borderTopRightRadius: isUser ? 8 : 24,
             borderTopLeftRadius: isUser ? 24 : 8,
-            paddingHorizontal: 16,
-            paddingVertical: 14,
+            paddingHorizontal: 14,
+            paddingVertical: 12,
             borderWidth: isUser ? 0 : 1,
             borderColor: colors.border,
             shadowColor: "#000000",
@@ -179,6 +231,7 @@ export function MessageBubble(props: {
         >
           {isUser ? (
             <Text
+              selectable
               style={{
                 color: "#ffffff",
                 fontSize: 15,
@@ -189,6 +242,7 @@ export function MessageBubble(props: {
             </Text>
           ) : (
             <Markdown
+              rules={markdownRules}
               style={markdownStyles}
               onLinkPress={(url) => {
                 void links.open(url);
@@ -267,6 +321,13 @@ export function MessageBubble(props: {
                   Copy
                 </Text>
               </Pressable>
+              {message.content ? (
+                <Pressable onPress={() => props.onFollowUp?.(message.content)}>
+                  <Text style={{ color: isUser ? "#cfcfc9" : colors.accentDark, fontSize: 12, fontWeight: "700" }}>
+                    Ask
+                  </Text>
+                </Pressable>
+              ) : null}
               {firstSourceUrl ? (
                 <Pressable onPress={() => links.open(firstSourceUrl)}>
                   <Text

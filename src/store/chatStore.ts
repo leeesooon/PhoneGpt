@@ -61,10 +61,37 @@ export function toChatSnapshot(state: ChatState): ChatSnapshot {
 
 export function createChatStore(initial?: Partial<ChatState>) {
   const seedConversation = createConversation();
+
+  const mergeSettings = (settings: AppSettings): AppSettings => {
+    const defaultProvider = DEFAULT_SETTINGS.providers[0];
+    const providers = settings.providers.length ? settings.providers : DEFAULT_SETTINGS.providers;
+    const mergedProviders = providers.map((provider) => {
+      if (provider.id !== defaultProvider.id) {
+        return provider;
+      }
+
+      return {
+        ...provider,
+        name: provider.name || defaultProvider.name,
+        baseUrl: provider.baseUrl || defaultProvider.baseUrl,
+        apiKey: provider.apiKey || defaultProvider.apiKey,
+        models: provider.models.length ? provider.models : defaultProvider.models,
+      };
+    });
+
+    return {
+      ...DEFAULT_SETTINGS,
+      ...settings,
+      providers: mergedProviders,
+      activeModel: settings.activeModel.providerId ? settings.activeModel : DEFAULT_SETTINGS.activeModel,
+      search: { ...DEFAULT_SETTINGS.search, ...settings.search },
+    };
+  };
+
   return createStore<ChatState & ChatActions>()((set, get) => ({
     conversations: initial?.conversations ?? [seedConversation],
     activeConversationId: initial?.activeConversationId ?? seedConversation.id,
-    settings: initial?.settings ?? DEFAULT_SETTINGS,
+    settings: initial?.settings ? mergeSettings(initial.settings) : DEFAULT_SETTINGS,
     isGenerating: initial?.isGenerating ?? false,
     requestStage: initial?.requestStage ?? "idle",
     hydrationVersion: 1,
@@ -93,7 +120,7 @@ export function createChatStore(initial?: Partial<ChatState>) {
         ...state,
         conversations,
         activeConversationId,
-        settings: snapshot.settings,
+        settings: mergeSettings(snapshot.settings),
         hydrationVersion: snapshot.hydrationVersion,
       }));
     },

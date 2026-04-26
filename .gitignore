@@ -7,6 +7,8 @@ dist/
 web-build/
 coverage/
 *.tsbuildinfo
+android/
+*screen.png
 
 # logs
 npm-debug.log*

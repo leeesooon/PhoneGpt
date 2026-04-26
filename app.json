@@ -10,6 +10,9 @@
     ],
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "android": {
+      "package": "com.anonymous.mobileaichat"
+    }
   }
 }

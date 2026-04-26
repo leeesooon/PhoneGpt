@@ -17,7 +17,7 @@ import { createOpenAICompatibleChatApi } from "../services/chatApi";
 import { createOcrService } from "../services/ocr";
 import { createSearchApi } from "../services/searchApi";
 import { createWebpageService } from "../services/webpage";
-import { createAttachment, createDocumentAttachment } from "../services/files";
+import { createDocumentAttachment, createImageAttachment } from "../services/files";
 import {
   ChatSnapshot,
   createChatStore,
@@ -122,23 +122,25 @@ export function AppShell() {
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
             quality: 1,
             allowsMultipleSelection: true,
+            base64: true,
           });
 
           if (result.canceled) {
             return;
           }
 
-          setPendingAttachments((current) => [
-            ...current,
-            ...result.assets.map((asset) =>
-              createAttachment({
+          const attachments = await Promise.all(
+            result.assets.map((asset) =>
+              createImageAttachment({
                 uri: asset.uri,
                 name: asset.fileName ?? "image.jpg",
-                kind: "image",
                 mimeType: asset.mimeType,
+                base64: asset.base64 ?? undefined,
               }),
             ),
-          ]);
+          );
+
+          setPendingAttachments((current) => [...current, ...attachments]);
         }}
         onPickDocument={async () => {
           const result = await DocumentPicker.getDocumentAsync({

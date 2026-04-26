@@ -190,4 +190,38 @@ describe("phase 3 chat flow", () => {
     expect(store.getState().isGenerating).toBe(false);
     expect(store.getState().requestStage).toBe("aborted");
   });
+
+  it("skips keyword search for URL-only messages", async () => {
+    const searchSpy = vi.fn(async () => ({
+      status: "success" as const,
+      results: [],
+      notices: [],
+    }));
+    const store = createChatStore();
+    store.getState().updateSettings((settings) => ({
+      ...settings,
+      search: { enabled: true, provider: "remote" },
+    }));
+    const controller = new ChatController({
+      store,
+      chatApi: createMockChatApi(["Summary ready"]),
+      searchApi: {
+        search: searchSpy,
+      },
+      ocrService: createOcrService(),
+      webpageService: createWebpageService(
+        async () =>
+          new Response(
+            "<title>Example</title><p>This page has enough content to be treated as a direct webpage read without falling back to another reader path.</p>",
+          ),
+      ),
+    });
+
+    await controller.sendUserMessage({ content: "https://example.com/article" });
+
+    const assistant = store.getState().conversations[0].messages[1];
+    expect(searchSpy).not.toHaveBeenCalled();
+    expect(assistant.content).toBe("Summary ready");
+    expect(store.getState().requestStage).toBe("completed");
+  });
 });

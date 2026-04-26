@@ -23,6 +23,7 @@ export interface Attachment {
   name: string;
   mimeType?: string;
   uri: string;
+  dataUri?: string;
   extractedText?: string;
 }
 

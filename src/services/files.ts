@@ -24,11 +24,24 @@ function getExtension(name: string): string {
   return parts.length > 1 ? parts[parts.length - 1] : "";
 }
 
+async function readTextFileContents(uri: string): Promise<string> {
+  try {
+    return await FileSystem.readAsStringAsync(uri);
+  } catch {
+    const response = await fetch(uri);
+    if (!response.ok) {
+      throw new Error(`Failed to read local file: ${response.status}`);
+    }
+    return await response.text();
+  }
+}
+
 export function createAttachment(params: {
   uri: string;
   name: string;
   kind: AttachmentKind;
   mimeType?: string;
+  dataUri?: string;
   extractedText?: string;
 }): Attachment {
   return {
@@ -37,8 +50,46 @@ export function createAttachment(params: {
     name: params.name,
     kind: params.kind,
     mimeType: params.mimeType,
+    dataUri: params.dataUri,
     extractedText: params.extractedText,
   };
+}
+
+export async function createImageAttachment(params: {
+  uri: string;
+  name: string;
+  mimeType?: string;
+  base64?: string;
+}): Promise<Attachment> {
+  const mimeType = params.mimeType || (getExtension(params.name) === "png" ? "image/png" : "image/jpeg");
+
+  if (params.base64) {
+    return createAttachment({
+      ...params,
+      kind: "image",
+      mimeType,
+      dataUri: `data:${mimeType};base64,${params.base64}`,
+    });
+  }
+
+  try {
+    const base64 = await FileSystem.readAsStringAsync(params.uri, {
+      encoding: "base64",
+    });
+
+    return createAttachment({
+      ...params,
+      kind: "image",
+      mimeType,
+      dataUri: `data:${mimeType};base64,${base64}`,
+    });
+  } catch {
+    return createAttachment({
+      ...params,
+      kind: "image",
+      mimeType,
+    });
+  }
 }
 
 export async function createDocumentAttachment(params: {
@@ -50,7 +101,7 @@ export async function createDocumentAttachment(params: {
 
   if (TEXT_EXTENSIONS.has(extension)) {
     try {
-      const extractedText = await FileSystem.readAsStringAsync(params.uri);
+      const extractedText = await readTextFileContents(params.uri);
       return createAttachment({
         ...params,
         kind: "document",

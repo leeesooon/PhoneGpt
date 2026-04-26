@@ -160,6 +160,8 @@ export class ChatController {
     enabled: boolean,
     signal?: AbortSignal,
   ): Promise<SearchOutcome> {
+    const query = content.replace(/https?:\/\/[^\s)]+/g, " ").replace(/\s+/g, " ").trim();
+
     if (!enabled) {
       return {
         status: "success",
@@ -168,7 +170,15 @@ export class ChatController {
       };
     }
 
-    return this.deps.searchApi.search(content, signal);
+    if (!query) {
+      return {
+        status: "success",
+        results: [],
+        notices: [],
+      };
+    }
+
+    return this.deps.searchApi.search(query, signal);
   }
 
   private async maybeReadWebpages(

@@ -180,10 +180,11 @@ async function readErrorDetail(response: Response): Promise<string> {
 export function buildApiMessages(messages: Message[]): BuiltApiMessage[] {
   return messages.map((message) => {
     const attachments = serializeAttachments(message.attachments);
+    const documentParts = serializeDocumentAttachments(message.attachments);
     return {
       role: message.role,
-      content: attachments.length
-        ? [{ type: "text" as const, text: message.content }, ...attachments]
+      content: attachments.length || documentParts.length
+        ? [{ type: "text" as const, text: message.content || "[Attached content]" }, ...documentParts, ...attachments]
         : message.content,
     };
   });
@@ -194,7 +195,16 @@ function serializeAttachments(attachments?: Attachment[]) {
     .filter((attachment) => attachment.kind === "image")
     .map((attachment) => ({
       type: "image_url" as const,
-      image_url: { url: attachment.uri },
+      image_url: { url: attachment.dataUri || attachment.uri },
+    }));
+}
+
+function serializeDocumentAttachments(attachments?: Attachment[]) {
+  return (attachments ?? [])
+    .filter((attachment) => attachment.kind === "document")
+    .map((attachment) => ({
+      type: "text" as const,
+      text: `Attached document: ${attachment.name}\n${attachment.extractedText || "Document attached with no extracted text."}`,
     }));
 }
 

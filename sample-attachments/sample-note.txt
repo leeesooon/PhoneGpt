@@ -1,0 +1,5 @@
+PhoneGPT attachment test
+
+This is a plain text file for upload testing.
+- item 1
+- item 2

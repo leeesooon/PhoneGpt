@@ -5,16 +5,16 @@ import { colors } from "../../theme/colors";
 
 export function SourcesPanel({ sources }: { sources: SourceReference[] }) {
   return (
-    <View style={{ gap: 8, marginTop: 10 }}>
+    <View style={{ gap: 8, marginTop: 8 }}>
       {sources.map((source) => (
         <View
           key={source.id}
           style={{
             borderWidth: 1,
             borderColor: colors.border,
-            borderRadius: 16,
-            paddingHorizontal: 12,
-            paddingVertical: 10,
+            borderRadius: 14,
+            paddingHorizontal: 11,
+            paddingVertical: 9,
             backgroundColor: colors.surfaceMuted,
           }}
         >
